@@ -31,7 +31,7 @@ Universidad Rey Juan Carlos · Curso 2026-2027
 
 ¿Puede un curso de inversión pagar la rentabilidad que promete? El modelo enfrenta esa promesa
 con el interés compuesto real y simula la evolución de captados, inversores, caja y patrimonio
-del gurú para determinar si el sistema es sostenible o si está abocado a un colapso
+del gurú para determinar si el sistema es sostenible o si está destinado a un colapso
 del que solo se beneficia quien lo dirige.
 
 ## Estructura del repositorio
