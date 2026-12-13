@@ -1,4 +1,5 @@
-# TS-Practica3 · El gurú y la pirámide
+# Un curso para captarlos a todos
+*Modelado mediante dinámica de sistemas de un esquema piramidal disfrazado de curso de inversión*
 
 Práctica final de **Teoría de Sistemas** – Grado en Ciencia, Gestión e Ingeniería de Servicios (URJC).
 
