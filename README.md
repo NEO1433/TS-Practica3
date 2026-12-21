@@ -6,7 +6,7 @@
 
 <br>
 
-**Práctica final · Teoría de Sistemas**
+**Práctica 3 · Teoría de Sistemas**
 
 Grado en Ciencia, Gestión e Ingeniería de Servicios
 
