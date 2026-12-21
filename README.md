@@ -36,8 +36,8 @@ con el interés compuesto real y simula la evolución de captados, inversores, c
 del gurú para determinar si el sistema es sostenible o si está destinado a un colapso
 del que solo se beneficia quien lo dirige.
 
-El caso analizado es un curso ficticio, «La Comunidad Financiera», que cobra 997 €, invita a invertir
-3.000 € en el «Fondo Único» con una rentabilidad prometida del 2 % mensual y paga 300 € por cada
+El caso analizado es un curso ficticio, "*La Comunidad Financiera*", que cobra 997 €, invita a invertir
+3.000 € en el "*Fondo Único*" con una rentabilidad prometida del 2 % mensual y paga 300 € por cada
 nuevo alumno captado.
 
 ## Resultados principales
