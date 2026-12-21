@@ -1,1 +1,0 @@
-Modelo en Vensim
