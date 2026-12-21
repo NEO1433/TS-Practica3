@@ -1,0 +1,376 @@
+{UTF-8}
+Clientes potenciales=
+	INTEG (
+	-Captación,
+		Mercado total-Inversores iniciales)
+	~	personas
+	~	Personas del mercado objetivo que todavía no se han unido al curso.
+	|
+
+Inversores activos=
+	INTEG (
+	Captación-Abandonos,
+		Inversores iniciales)
+	~	personas
+	~	Alumnos que han comprado el curso e invertido en el fondo del gurú y \
+		siguen dentro.
+	|
+
+Caja del esquema=
+	INTEG (
+	Entradas de capital+Rendimientos reales-Comisiones por referido-Extracción del gurú\
+		-Pagos de rentabilidad-Reembolsos,
+		Inversores iniciales*Inversión por alumno)
+	~	euros
+	~	Dinero disponible en el esquema.
+	|
+
+Patrimonio del gurú=
+	INTEG (
+	Extracción del gurú,
+		0)
+	~	euros
+	~	Dinero acumulado por el gurú. Solo tiene entrada.
+	|
+
+Captación=
+	(Clientes potenciales*Efecto publicidad+Inversores activos*Contactos por inversor*Tasa de conversión\
+		*Clientes potenciales/Mercado total)*Cobertura de pagos
+	~	personas/Month
+	~	Nuevos alumnos al mes: publicidad + boca a boca, frenado por la \
+		saturación del mercado y por los impagos.
+	|
+
+Abandonos=
+	Inversores activos*(Tasa de abandono normal+Tasa de pánico*(1-Cobertura de pagos))
+	~	personas/Month
+	~	Inversores que salen al mes; se disparan cuando la caja no cubre los pagos.
+	|
+
+Entradas de capital=
+	Captación*(Precio del curso+Inversión por alumno)
+	~	euros/Month
+	~	Lo que paga cada nuevo alumno: el curso y su inversión.
+	|
+
+Rendimientos reales=
+	Caja del esquema*Rentabilidad real
+	~	euros/Month
+	~	Lo que generaría la caja invertida a una rentabilidad realista.
+	|
+
+Pagos de rentabilidad=
+	Pagos prometidos*Cobertura de pagos
+	~	euros/Month
+	~	Rentabilidad pagada de verdad a los inversores.
+	|
+
+Reembolsos=
+	MIN(Abandonos*Inversión por alumno*Cobertura de pagos, MAX(0, Caja del esquema/TIME STEP\
+		-Pagos de rentabilidad))
+	~	euros/Month
+	~	Capital devuelto a quienes abandonan, limitado por lo que queda en caja.
+	|
+
+Comisiones por referido=
+	Captación*Comisión por referido
+	~	euros/Month
+	~	Lo que se paga al inversor que trae a un nuevo alumno (componente \
+		piramidal).
+	|
+
+Extracción del gurú=
+	Captación*(Precio del curso+Porcentaje del gurú*Inversión por alumno)
+	~	euros/Month
+	~	El gurú se queda el precio del curso y un porcentaje de cada inversión.
+	|
+
+Pagos prometidos=
+	Inversores activos*Inversión por alumno*Rentabilidad prometida
+	~	euros/Month
+	~	Rentabilidad que habría que pagar este mes para cumplir la promesa.
+	|
+
+Cobertura de pagos=
+	IF THEN ELSE(Pagos prometidos>0, MIN(1, Caja del esquema/(Pagos prometidos*TIME STEP\
+		)), 1)
+	~	Dmnl
+	~	Fracción de la promesa que la caja puede pagar (1 = paga todo, 0 = \
+		impago).
+	|
+
+Capital prometido de un alumno=
+	Inversión por alumno*(1+Rentabilidad prometida*TIME STEP)^(Time/TIME STEP)
+	~	euros/personas
+	~	Lo que el anuncio dice que valdrá la inversión de un alumno (interés \
+		compuesto prometido).
+	|
+
+Capital real de un alumno=
+	Inversión por alumno*(1+Rentabilidad real*TIME STEP)^(Time/TIME STEP)
+	~	euros/personas
+	~	Lo que valdría la misma inversión con una rentabilidad realista.
+	|
+
+Mercado total=
+	100000
+	~	personas
+	~	Tamaño del mercado objetivo.
+	|
+
+Inversores iniciales=
+	50
+	~	personas
+	~	Primeros alumnos con los que arranca el esquema.
+	|
+
+Efecto publicidad=
+	0.0005
+	~	1/Month
+	~	Fracción de potenciales captados al mes solo por publicidad.
+	|
+
+Contactos por inversor=
+	2
+	~	1/Month
+	~	Personas a las que cada inversor recomienda el curso al mes.
+	|
+
+Tasa de conversión=
+	0.15
+	~	Dmnl
+	~	Fracción de contactos que acaba comprando el curso.
+	|
+
+Tasa de abandono normal=
+	0.02
+	~	1/Month
+	~	Fracción de inversores que sale cada mes en condiciones normales.
+	|
+
+Tasa de pánico=
+	0.5
+	~	1/Month
+	~	Abandono adicional cuando la caja deja de pagar.
+	|
+
+Precio del curso=
+	997
+	~	euros/personas
+	~	Precio de venta del curso.
+	|
+
+Inversión por alumno=
+	3000
+	~	euros/personas
+	~	Capital que invierte cada alumno en el fondo del gurú.
+	|
+
+Rentabilidad prometida=
+	0.02
+	~	1/Month
+	~	2 % mensual prometido (aprox. 26,8 % anual).
+	|
+
+Rentabilidad real=
+	0.0057
+	~	1/Month
+	~	Rentabilidad realista: 7 % anual equivale a 0,57 % mensual.
+	|
+
+Comisión por referido=
+	300
+	~	euros/personas
+	~	Pago por cada nuevo alumno captado.
+	|
+
+Porcentaje del gurú=
+	0.1
+	~	Dmnl
+	~	Parte de cada inversión que se queda el gurú.
+	|
+
+********************************************************
+	.Control
+********************************************************~
+		Simulation Control Parameters
+	|
+
+FINAL TIME  = 120
+	~	Month
+	~	The final time for the simulation.
+	|
+
+INITIAL TIME  = 0
+	~	Month
+	~	The initial time for the simulation.
+	|
+
+SAVEPER  = 
+        TIME STEP
+	~	Month [0,?]
+	~	The frequency with which output is stored.
+	|
+
+TIME STEP  = 1
+	~	Month [0,?]
+	~	The time step for the simulation.
+	|
+
+\\\---/// Sketch information - do not modify anything except names
+V300  Do not put anything below this section - it will be ignored
+*View 1
+$192-192-192,0,Arial|14||0-0-0|0-0-0|0-0-255|-1--1--1|-1--1--1|96,96,90,0
+10,1,Clientes potenciales,327,342,80,32,3,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,2,Inversores activos,887,342,80,32,3,3,0,0,0,0,0,0,0,0,0,0,0,0
+11,3,0,607,342,6,8,34,3,0,0,1,0,0,0,0,0,0,0,0,0
+10,4,Captación,607,387,58,22,40,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,5,3,2,4,0,0,22,0,0,0,-1--1--1,,1|(710,342)|
+1,6,3,1,100,0,0,22,0,0,0,-1--1--1,,1|(504,342)|
+12,7,48,1457,342,10,8,0,3,0,0,-1,0,0,0,0,0,0,0,0,0
+11,8,0,1207,342,6,8,34,3,0,0,1,0,0,0,0,0,0,0,0,0
+10,9,Abandonos,1207,387,58,22,40,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,10,8,7,4,0,0,22,0,0,0,-1--1--1,,1|(1330,342)|
+1,11,8,2,100,0,0,22,0,0,0,-1--1--1,,1|(1084,342)|
+10,12,Caja del esquema,827,772,190,45,3,3,0,0,0,0,0,0,0,0,0,0,0,0
+12,13,48,297,772,10,8,0,3,0,0,-1,0,0,0,0,0,0,0,0,0
+11,14,0,527,772,6,8,34,3,0,0,1,0,0,0,0,0,0,0,0,0
+10,15,Entradas de capital,527,817,58,22,40,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,16,14,12,4,0,0,22,0,0,0,-1--1--1,,1|(585,772)|
+1,17,14,13,100,0,0,22,0,0,0,-1--1--1,,1|(414,772)|
+12,18,48,1447,742,10,8,0,3,0,0,-1,0,0,0,0,0,0,0,0,0
+11,19,0,1187,742,6,8,34,3,0,0,1,0,0,0,0,0,0,0,0,0
+10,20,Pagos de rentabilidad,1297,707,58,22,40,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,21,19,18,4,0,0,22,0,0,0,-1--1--1,,1|(1315,742)|
+1,22,19,12,100,0,0,22,0,0,0,-1--1--1,,1|(1099,742)|
+12,23,48,1447,802,10,8,0,3,0,0,-1,0,0,0,0,0,0,0,0,0
+11,24,0,1187,802,6,8,34,3,0,0,1,0,0,0,0,0,0,0,0,0
+10,25,Reembolsos,1297,837,58,22,40,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,26,24,23,4,0,0,22,0,0,0,-1--1--1,,1|(1315,802)|
+1,27,24,12,100,0,0,22,0,0,0,-1--1--1,,1|(1099,802)|
+12,28,48,687,1072,10,8,0,3,0,0,-1,0,0,0,0,0,0,0,0,0
+11,29,0,687,942,6,8,34,3,0,0,1,0,0,0,0,0,0,0,0,0
+10,30,Rendimientos reales,587,942,58,22,40,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,31,29,12,4,0,0,22,0,0,0,-1--1--1,,1|(687,875)|
+1,32,29,28,100,0,0,22,0,0,0,-1--1--1,,1|(687,1007)|
+12,33,48,835,1072,10,8,0,3,0,0,-1,0,0,0,0,0,0,0,0,0
+11,34,0,835,913,6,8,34,3,0,0,1,0,0,0,0,0,0,0,0,0
+10,35,Comisiones por referido,835,954,62,33,40,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,36,34,33,4,0,0,22,0,0,0,-1--1--1,,1|(835,992)|
+1,37,34,12,100,0,0,22,0,0,0,-1--1--1,,1|(835,861)|
+10,38,Patrimonio del gurú,1007,1122,80,30,3,3,0,0,0,0,0,0,0,0,0,0,0,0
+11,39,0,1007,942,6,8,34,3,0,0,1,0,0,0,0,0,0,0,0,0
+10,40,Extracción del gurú,1107,972,58,22,40,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,41,39,38,4,0,0,22,0,0,0,-1--1--1,,1|(1007,1021)|
+1,42,39,12,100,0,0,22,0,0,0,-1--1--1,,1|(1007,875)|
+10,43,Mercado total,297,192,62,22,8,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,44,Efecto publicidad,457,202,62,22,8,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,45,Contactos por inversor,607,182,62,22,8,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,46,Tasa de conversión,757,202,62,22,8,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,47,Inversores iniciales,662,500,62,22,8,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,48,Tasa de abandono normal,1117,192,62,22,8,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,49,Tasa de pánico,1297,202,62,22,8,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,50,Cobertura de pagos,1027,542,62,22,8,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,51,Pagos prometidos,1327,542,62,22,8,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,52,Rentabilidad prometida,1547,452,62,22,8,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,53,Capital prometido de un alumno,1551,646,66,36,8,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,54,Precio del curso,307,632,62,22,8,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,55,Inversión por alumno,457,642,62,22,8,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,56,Rentabilidad real,527,1072,62,22,8,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,57,Capital real de un alumno,327,972,62,22,8,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,58,Comisión por referido,787,1187,62,22,8,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,59,Porcentaje del gurú,1276,1004,62,22,8,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,60,Captación,607,1187,62,22,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+10,61,Captación,1114,873,62,22,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+10,62,Precio del curso,1237,1081,62,22,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+10,63,Inversión por alumno,1180,1154,62,22,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+10,64,Inversión por alumno,1651,532,166,12,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+10,65,Inversión por alumno,1461,896,62,22,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+10,66,Abandonos,1377,952,62,22,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,67,1,4,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,68,43,4,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,69,44,4,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,70,45,4,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,71,46,4,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,72,2,4,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,73,50,4,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,74,2,9,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,75,48,9,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,76,49,9,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,77,50,9,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,78,2,51,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,79,64,51,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,80,52,51,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,81,51,50,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,82,12,50,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,83,51,20,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,84,50,20,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,85,4,15,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,86,54,15,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,87,55,15,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,88,12,30,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,89,56,30,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,90,66,25,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,91,65,25,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,92,50,25,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,93,12,25,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,94,20,25,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,95,60,35,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,96,58,35,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,97,61,40,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,98,62,40,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,99,59,40,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,100,63,40,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,101,43,1,0,0,0,0,0,64,1,-1--1--1,,1|(0,0)|
+1,102,47,1,0,0,0,0,0,64,1,-1--1--1,,1|(0,0)|
+1,103,47,2,0,0,0,0,0,64,1,-1--1--1,,1|(0,0)|
+1,104,47,12,0,0,0,0,0,64,1,-1--1--1,,1|(0,0)|
+1,105,55,12,0,0,0,0,0,64,1,-1--1--1,,1|(0,0)|
+1,106,64,53,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,107,52,53,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,108,55,57,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,109,56,57,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+10,110,TIME STEP,1250,914,39,26,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,111,110,25,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+10,112,TIME STEP,1027,590,39,26,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,113,112,50,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+10,114,Time,1630,730,40,14,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,115,114,53,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+10,116,TIME STEP,1517,741,39,26,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,117,116,53,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+10,118,Time,356,1056,40,14,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,119,118,57,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+10,120,TIME STEP,258,1042,39,26,8,2,0,3,-1,0,0,0,128-128-128,0-0-0,|||128-128-128,0,0,0,0,0,0
+1,121,120,57,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+///---\\\
+:L<%^E!@
+5:Comisiones por referido
+19:90,0
+24:0
+25:0
+26:0
+23:0
+15:0,0,0,0,0,0
+27:0,
+34:0,
+42:0
+72:0
+73:0
+95:0
+96:0
+97:0
+77:0
+78:0
+102:1
+93:0
+94:0
+92:0
+91:0
+90:0
+87:0
+75:
+43:
+103:8,8,8,3,8
+105:0,0,0,0,0,0,0,0,0,0
+104:Vensim Sans|12||0-0-0|0-0-0|-1--1--1|0-0-255|192-192-192|-1--1--1
+128:0
